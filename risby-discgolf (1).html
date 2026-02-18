@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risby Discgolf</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #d8f3dc;
+    --gold: #f4a261;
+    --silver: #b0bec5;
+    --bronze: #a0714f;
+    --bg: #0d1f14;
+    --card: #132a1c;
+    --card2: #1a3826;
+    --text: #e8f5e9;
+    --muted: #6d9b7b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(45,106,79,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(82,183,136,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 1rem 1.5rem;
+  }
+
+  .disc-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: conic-gradient(var(--green-light), var(--green), var(--green-light));
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 40px rgba(82,183,136,0.4);
+    animation: spin-slow 8s linear infinite;
+    font-size: 2rem;
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 6rem);
+    letter-spacing: 0.05em;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #52b788, #95d5b2, #f4a261);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  .date-display {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.4rem 1.2rem;
+    border: 1px solid var(--green);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--green-light);
+    letter-spacing: 0.1em;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* Categories */
+  .categories {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 640px) {
+    .categories { grid-template-columns: 1fr; }
+  }
+
+  .category-card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(82,183,136,0.15);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .category-card:nth-child(2) { animation-delay: 0.15s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .category-header {
+    padding: 1.2rem 1.5rem;
+    background: var(--card2);
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .category-emoji { font-size: 1.5rem; }
+
+  .category-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    color: var(--green-light);
+  }
+
+  .category-grades {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.1rem;
+  }
+
+  /* Scoreboard */
+  .scoreboard { padding: 0.75rem 0; }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 1.5rem;
+    gap: 1rem;
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .player-row:hover { background: rgba(82,183,136,0.07); }
+
+  .rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .rank-1 { color: var(--gold); }
+  .rank-2 { color: var(--silver); }
+  .rank-3 { color: var(--bronze); }
+  .rank-4, .rank-5 { color: var(--muted); }
+
+  .medal {
+    font-size: 1rem;
+    width: 20px;
+    flex-shrink: 0;
+  }
+
+  .player-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .player-grade {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+  }
+
+  .player-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.02em;
+    color: var(--green-light);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .score-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+
+  /* Admin Section */
+  .admin-section {
+    margin-top: 3rem;
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid rgba(82,183,136,0.15);
+    overflow: hidden;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .admin-header {
+    padding: 1rem 1.5rem;
+    background: var(--card2);
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .admin-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .admin-toggle {
+    color: var(--muted);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+
+  .admin-toggle.open { transform: rotate(180deg); }
+
+  .admin-body {
+    padding: 1.5rem;
+    display: none;
+  }
+
+  .admin-body.open { display: block; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+
+  label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  input, select {
+    background: var(--bg);
+    border: 1px solid rgba(82,183,136,0.25);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { border-color: var(--green-light); }
+  select option { background: var(--bg); }
+
+  .btn {
+    padding: 0.55rem 1.25rem;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-add {
+    background: var(--green);
+    color: white;
+  }
+
+  .btn-add:hover { background: var(--green-light); }
+
+  .btn-danger {
+    background: rgba(220,80,80,0.15);
+    color: #e57373;
+    border: 1px solid rgba(220,80,80,0.3);
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-danger:hover { background: rgba(220,80,80,0.3); }
+
+  .entries-list {
+    margin-top: 1rem;
+    border: 1px solid rgba(82,183,136,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .entry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid rgba(82,183,136,0.08);
+  }
+
+  .entry-row:last-child { border-bottom: none; }
+  .entry-row:nth-child(odd) { background: rgba(255,255,255,0.02); }
+
+  .entry-info { display: flex; gap: 1.5rem; align-items: center; }
+  .entry-cat { font-size: 0.75rem; color: var(--muted); }
+  .entry-score-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--green-light); }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="disc-icon">🥏</div>
+  <h1>Risby<br>Discgolf</h1>
+  <p class="subtitle">Skoleturnering</p>
+  <div class="date-display" id="dateDisplay"></div>
+</header>
+
+<main>
+  <div class="categories">
+    <!-- Discers -->
+    <div class="category-card">
+      <div class="category-header">
+        <span class="category-emoji">🟢</span>
+        <div>
+          <div class="category-title">Discers</div>
+          <div class="category-grades">1. – 4. klasse</div>
+        </div>
+      </div>
+      <div class="scoreboard" id="discers-board"></div>
+    </div>
+
+    <!-- Golfers -->
+    <div class="category-card">
+      <div class="category-header">
+        <span class="category-emoji">🔵</span>
+        <div>
+          <div class="category-title">Golfers</div>
+          <div class="category-grades">5. – 8. klasse</div>
+        </div>
+      </div>
+      <div class="scoreboard" id="golfers-board"></div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-section">
+    <div class="admin-header" onclick="toggleAdmin()">
+      <h2>⚙ Opdater resultater</h2>
+      <span class="admin-toggle" id="adminToggle">▼</span>
+    </div>
+    <div class="admin-body" id="adminBody">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Navn</label>
+          <input type="text" id="inputName" placeholder="Elevens navn" />
+        </div>
+        <div class="form-group">
+          <label>Klasse</label>
+          <input type="text" id="inputGrade" placeholder="f.eks. 3A" />
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <select id="inputCategory">
+            <option value="discers">Discers (1-4)</option>
+            <option value="golfers">Golfers (5-8)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Score</label>
+          <input type="number" id="inputScore" placeholder="0" min="0" />
+        </div>
+      </div>
+      <button class="btn btn-add" onclick="addEntry()">+ Tilføj resultat</button>
+
+      <div class="entries-list" id="entriesList"></div>
+    </div>
+  </div>
+</main>
+
+<footer>Risby Skole &mdash; Discgolf Turnering</footer>
+
+<script>
+  // Sample data – replace or clear as needed
+  let entries = JSON.parse(localStorage.getItem('risby_entries') || '[]');
+
+  // Pre-load with example data if empty
+  if (entries.length === 0) {
+    entries = [
+      { id: 1, name: 'Emma K.', grade: '3B', category: 'discers', score: 42 },
+      { id: 2, name: 'Noah P.', grade: '4A', category: 'discers', score: 38 },
+      { id: 3, name: 'Sofia L.', grade: '2C', category: 'discers', score: 35 },
+      { id: 4, name: 'Liam M.', grade: '1A', category: 'discers', score: 30 },
+      { id: 5, name: 'Ida R.', grade: '4B', category: 'discers', score: 27 },
+      { id: 6, name: 'Oliver T.', grade: '7A', category: 'golfers', score: 56 },
+      { id: 7, name: 'Maja S.', grade: '8B', category: 'golfers', score: 51 },
+      { id: 8, name: 'Victor H.', grade: '6A', category: 'golfers', score: 48 },
+      { id: 9, name: 'Luna B.', grade: '5C', category: 'golfers', score: 44 },
+      { id: 10, name: 'Mikkel D.', grade: '8A', category: 'golfers', score: 39 },
+    ];
+    save();
+  }
+
+  let nextId = Math.max(0, ...entries.map(e => e.id)) + 1;
+
+  function save() {
+    localStorage.setItem('risby_entries', JSON.stringify(entries));
+  }
+
+  function medals(rank) {
+    return ['🥇','🥈','🥉','',''][rank] || '';
+  }
+
+  function renderBoard(category, containerId) {
+    const container = document.getElementById(containerId);
+    const sorted = entries
+      .filter(e => e.category === category)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+
+    if (sorted.length === 0) {
+      container.innerHTML = '<div class="empty-state">Ingen resultater endnu</div>';
+      return;
+    }
+
+    container.innerHTML = sorted.map((p, i) => `
+      <div class="player-row">
+        <div class="rank rank-${i+1}">${i+1}</div>
+        <div class="medal">${medals(i)}</div>
+        <div style="flex:1">
+          <div class="player-name">${p.name}</div>
+          <div class="player-grade">${p.grade}</div>
+        </div>
+        <div>
+          <div class="player-score">${p.score}</div>
+          <div class="score-label">point</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderEntries() {
+    const list = document.getElementById('entriesList');
+    if (entries.length === 0) {
+      list.innerHTML = '';
+      return;
+    }
+    list.innerHTML = entries.map(e => `
+      <div class="entry-row">
+        <div class="entry-info">
+          <span>${e.name}</span>
+          <span class="entry-cat">${e.grade} &bull; ${e.category === 'discers' ? 'Discers' : 'Golfers'}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <span class="entry-score-val">${e.score}</span>
+          <button class="btn btn-danger" onclick="removeEntry(${e.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function render() {
+    renderBoard('discers', 'discers-board');
+    renderBoard('golfers', 'golfers-board');
+    renderEntries();
+  }
+
+  function addEntry() {
+    const name = document.getElementById('inputName').value.trim();
+    const grade = document.getElementById('inputGrade').value.trim();
+    const category = document.getElementById('inputCategory').value;
+    const score = parseInt(document.getElementById('inputScore').value);
+
+    if (!name || !grade || isNaN(score)) {
+      alert('Udfyld venligst navn, klasse og score.');
+      return;
+    }
+
+    entries.push({ id: nextId++, name, grade, category, score });
+    save();
+    render();
+
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputGrade').value = '';
+    document.getElementById('inputScore').value = '';
+  }
+
+  function removeEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    save();
+    render();
+  }
+
+  function toggleAdmin() {
+    const body = document.getElementById('adminBody');
+    const toggle = document.getElementById('adminToggle');
+    body.classList.toggle('open');
+    toggle.classList.toggle('open');
+  }
+
+  // Date display
+  const now = new Date();
+  document.getElementById('dateDisplay').textContent =
+    now.toLocaleDateString('da-DK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  render();
+</script>
+</body>
+</html>
